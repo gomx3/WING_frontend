@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WING
 
-## Getting Started
+국제 정세와 투자 관련 뉴스를 AI로 분석해, 키워드 사이의 관계를 가중치 기반 그래프로 시각화하는 서비스입니다.
+키워드 간 흐름을 한눈에 파악하고, 종목 분석 지표를 함께 제공해 투자 판단을 돕습니다.
 
-First, run the development server:
+## 기술 스택
+
+- Next.js 15 (App Router) · React 19 · TypeScript
+- Tailwind CSS v4
+- TanStack Query (서버 상태) · Zustand (클라이언트 상태)
+- D3 (관계 그래프) · Recharts (종목 차트)
+- React Hook Form + Zod · Axios
+
+## 시작하기
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+http://localhost:3000 에서 확인할 수 있습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+백엔드 서버가 없어도 **목 데이터로 전체 기능이 동작**합니다. 자세한 내용은 [docs/MOCK_API.md](./docs/MOCK_API.md) 를 참고하세요.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 환경 변수
 
-## Learn More
+`.env.local` 에 설정합니다. 아무것도 설정하지 않으면 목 API 모드로 실행됩니다.
 
-To learn more about Next.js, take a look at the following resources:
+| 이름                   | 설명                                                 |
+| ---------------------- | ---------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`  | API 서버 주소. 비어 있으면 목 API 사용                |
+| `NEXT_PUBLIC_USE_MOCK` | 목 API 강제 사용(`true`) / 강제 해제(`false`)         |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+목 API 전용 설정은 [docs/MOCK_API.md](./docs/MOCK_API.md) 에 정리돼 있습니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 스크립트
 
-## Deploy on Vercel
+| 명령          | 설명                     |
+| ------------- | ------------------------ |
+| `pnpm dev`    | 개발 서버 실행 (Turbopack) |
+| `pnpm build`  | 프로덕션 빌드             |
+| `pnpm start`  | 빌드 결과 실행            |
+| `pnpm lint`   | ESLint 검사               |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 디렉터리 구조
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── api/          API 호출 함수와 axios 인스턴스
+├── app/          App Router 페이지 · 레이아웃
+├── components/   화면 단위 컴포넌트 (graph, articles, analysis, search, sidebar, header, auth, common)
+├── constants/    상수
+├── hooks/        react-query 쿼리 · 뮤테이션 훅
+├── lib/          queryClient 등 라이브러리 설정
+├── mocks/        목 API 레이어 (백엔드 없이 실행할 때 사용)
+├── stores/       zustand 스토어 (auth, graph, search)
+├── styles/       전역 스타일 · 폰트
+├── types/        API · 도메인 타입
+└── utils/        포맷팅 등 유틸
+```
