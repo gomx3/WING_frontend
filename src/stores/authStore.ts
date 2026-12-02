@@ -1,4 +1,6 @@
 import { postSignin, postSignup } from '@/api/auth'
+import { IS_MOCK_AUTO_LOGIN, MOCK_DEMO_USER_ID } from '@/mocks/config'
+import { hasLoggedOutFromMock, setLoggedOutFromMock } from '@/mocks/session'
 import { SigninDto, SignupDto } from '@/types/auth'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
@@ -11,6 +13,8 @@ interface AuthState {
     logout: () => Promise<void>
     signup: (body: SignupDto) => Promise<string>
     setHydrated: (v: boolean) => void
+    /** [임시] 목 모드에서 로그인 없이 사용할 데모 세션을 만듭니다. */
+    startMockSession: () => void
 
     showSigninModal: boolean
     openSigninModal: () => void
@@ -28,6 +32,7 @@ export const useAuthStore = create<AuthState>()(
                 try {
                     const { accessToken, id } = await postSignin(body)
                     if (accessToken) {
+                        setLoggedOutFromMock(false)
                         set({ accessToken: accessToken, name: id })
                     }
                 } catch (error) {
@@ -36,6 +41,8 @@ export const useAuthStore = create<AuthState>()(
                 }
             },
             logout: async () => {
+                // [임시] 자동 로그인이 켜져 있어도 로그아웃 상태를 유지하기 위한 표시
+                setLoggedOutFromMock(true)
                 set({ accessToken: null, name: null })
             },
             signup: async (body: SignupDto) => {
@@ -48,6 +55,11 @@ export const useAuthStore = create<AuthState>()(
                 }
             },
             setHydrated: (v) => set({ hydrated: v }),
+            startMockSession: () =>
+                set({
+                    accessToken: `mock-access-token.${MOCK_DEMO_USER_ID}.auto`,
+                    name: MOCK_DEMO_USER_ID,
+                }),
 
             showSigninModal: false,
             openSigninModal: () => set({ showSigninModal: true }),
@@ -61,7 +73,14 @@ export const useAuthStore = create<AuthState>()(
             name: 'auth-storage',
             storage: createJSONStorage(() => localStorage),
             onRehydrateStorage: () => (state) => {
-                state?.setHydrated(true)
+                if (!state) return
+
+                // [임시] 목 모드에서는 랜딩/로그인 화면을 건너뛰고 바로 데모 데이터를 보여 줍니다.
+                if (IS_MOCK_AUTO_LOGIN && !state.accessToken && !hasLoggedOutFromMock()) {
+                    state.startMockSession()
+                }
+
+                state.setHydrated(true)
             },
         }
     )
