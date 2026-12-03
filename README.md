@@ -3,6 +3,8 @@
 국제 정세와 투자 관련 뉴스를 AI로 분석해, 키워드 사이의 관계를 가중치 기반 그래프로 시각화하는 서비스입니다.
 키워드 간 흐름을 한눈에 파악하고, 종목 분석 지표를 함께 제공해 투자 판단을 돕습니다.
 
+<img width="1024" alt="image-1" src="https://github.com/user-attachments/assets/9682df7d-d060-4821-9b8f-ddf509255a48" />
+
 ## 기술 스택
 
 - Next.js 15 (App Router) · React 19 · TypeScript
@@ -58,3 +60,7 @@ src/
 ├── types/        API · 도메인 타입
 └── utils/        포맷팅 등 유틸
 ```
+
+## 데모
+
+<img width="1024" alt="image-2" src="https://github.com/user-attachments/assets/38133d83-5140-48a0-a7ee-2f881ed84c2d" />
